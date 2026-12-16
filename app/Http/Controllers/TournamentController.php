@@ -82,7 +82,7 @@ class TournamentController extends Controller
     }
 
     /**
-     * Handle team tournament registration submission.
+     * Handle team tournament registration submissionn.
      */
     public function registerTeam(Request $request): RedirectResponse
     {

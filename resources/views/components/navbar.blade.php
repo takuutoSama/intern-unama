@@ -121,7 +121,7 @@
             </div>
             <a href="{{ route('home') }}#informasi" class="mobile-nav-link flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-zinc-200 hover:bg-[#FF6A00]/15">
                 <svg class="h-4 w-4 text-[#FF6A00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                Informasi & Jadwal
+                Informasi dan Jadwal
             </a>
             @if (request()->routeIs('home'))
                 <button type="button" onclick="closeMobileMenu(); openModal('bracket-modal')" class="w-full flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-zinc-200 hover:bg-[#FF6A00]/15">

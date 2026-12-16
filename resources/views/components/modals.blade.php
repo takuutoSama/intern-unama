@@ -324,7 +324,7 @@
     </div>
 </div>
 
-{{-- 6. Auth Modal (Masuk / Daftar Akun) --}}
+{{-- 6. Auth Modal (Masuk / Daftar Akunn) --}}
 <div id="auth-modal" class="app-modal hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="glass-card w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl p-5 sm:p-6 relative">
         <button type="button" onclick="closeModal('auth-modal')" aria-label="Tutup modal" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl bg-[#1A1A1A] border border-[#FF6A00]/30 text-orange-100 hover:bg-purple-800/70 transition cursor-pointer">

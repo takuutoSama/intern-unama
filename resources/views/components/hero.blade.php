@@ -10,7 +10,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
             {{-- Left Column: Event Title & Metadata --}}
             <div class="lg:col-span-6 text-center lg:text-left z-10">
-                {{-- INTERN Badge --}}
+                {{-- INTERN Badges --}}
                 <div class="inline-block -skew-x-12 rounded-md bg-gradient-to-r from-[#E50914] to-[#FF6A00] px-5 sm:px-7 py-1 sm:py-1.5 shadow-[0_4px_16px_rgba(229,9,20,0.4)] mb-3 sm:mb-4">
                     <span class="block skew-x-12 text-xs sm:text-sm font-extrabold tracking-[0.28em] text-white uppercase">INTERN</span>
                 </div>
