@@ -4,17 +4,9 @@
             {{-- Brand Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
                 <div class="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E50914]/30 to-[#FF6A00]/20 border border-[#FF6A00]/45 shadow-[0_0_15px_rgba(229,9,20,0.4)] group-hover:border-[#FFC107]/70 transition">
-                    <svg class="h-6 w-6 text-[#FF6A00]" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 27V9L12 19L18 9L24 19L31 9V27" stroke="url(#unamaNavGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M9 27L18 14L27 27" stroke="#FFC107" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
-                        <defs>
-                            <linearGradient id="unamaNavGrad" x1="5" y1="9" x2="31" y2="27" gradientUnits="userSpaceOnUse">
-                                <stop stop-color="#FFC107"/>
-                                <stop offset="0.5" stop-color="#FF6A00"/>
-                                <stop offset="1" stop-color="#E50914"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
+                   <img src="{{ asset('images/logo-bem.png') }}"
+                    alt="Logo UNAMA"
+                    class="h-10 w-10 rounded-xl object-contain">
                 </div>
                 <div class="leading-tight">
                     <div class="font-display text-lg sm:text-xl font-extrabold tracking-wider text-white">UNAMA</div>

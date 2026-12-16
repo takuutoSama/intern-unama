@@ -67,7 +67,7 @@
         <div class="pr-10">
             <span class="inline-block rounded-md bg-[#E50914]/20 border border-[#FF6A00]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFC107]">Tournament Tree</span>
             <h3 id="bracket-modal-title" class="mt-1.5 font-display text-2xl sm:text-3xl font-extrabold uppercase text-white">Bracket Turnamen</h3>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Bagan 8 Besar menuju Grand Final INTERN UNAMA 2026.</p>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Bagan 8 Besar menuju Grand Final INTERN UNAMA.</p>
         </div>
 
         <div class="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#120e0e] p-1 border border-white/10 max-w-md">
@@ -77,131 +77,155 @@
 
         @foreach (['futsal', 'mlbb'] as $cat)
             <div id="br-{{ $cat }}" class="{{ $cat === 'mlbb' ? 'hidden' : '' }} mt-6">
-                {{-- 3-Column Tournament Tree on lg+, Clean Stacked Rounds on Mobile/Tablet --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-4 items-stretch">
-                    {{-- Round 1: Quarterfinals (8 Besar) --}}
-                    <div class="lg:col-span-4 flex flex-col justify-between space-y-3">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">8 Besar (Quarterfinal)</span>
-                            <span class="text-[11px] text-zinc-400">4 Match</span>
+                @if (empty($brackets[$cat]['quarterfinals']) && empty($brackets[$cat]['semifinals']) && empty($brackets[$cat]['final']))
+                    <div class="rounded-2xl border border-dashed border-[#FF6A00]/35 bg-[#1A1A1A]/70 px-6 py-12 text-center">
+                        <div class="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#E50914]/15 border border-[#FF6A00]/30 text-lg">
+                            🏆
                         </div>
-
-                        <div class="space-y-3">
-                            @foreach ($brackets[$cat]['quarterfinals'] as $match)
-                                <div class="rounded-xl border border-white/10 bg-[#141416] p-3 space-y-1.5 relative">
-                                    <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                                        <span class="text-[#FF6A00]">{{ $match['code'] }}</span>
-                                        <span>{{ $match['time'] }}</span>
-                                    </div>
-                                    <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs sm:text-sm {{ $match['winner'] === 'A' ? 'bg-[#E50914]/15 border border-[#FF6A00]/30 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <span class="text-[10px] font-bold text-[#FFC107] shrink-0">{{ $match['seedA'] }}</span>
-                                            <span class="truncate">{{ $match['teamA'] }}</span>
-                                        </div>
-                                        <span class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'A' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreA'] }}</span>
-                                    </div>
-                                    <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs sm:text-sm {{ $match['winner'] === 'B' ? 'bg-[#E50914]/15 border border-[#FF6A00]/30 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <span class="text-[10px] font-bold text-zinc-500 shrink-0">{{ $match['seedB'] }}</span>
-                                            <span class="truncate">{{ $match['teamB'] }}</span>
-                                        </div>
-                                        <span class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'B' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreB'] }}</span>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
+                        <p class="text-sm font-bold text-white">Bagan Pertandingan Belum Tersedia</p>
+                        <p class="mt-1 text-xs text-zinc-400">Bracket akan ditampilkan setelah Technical Meeting &amp; pengundian grup selesai.</p>
                     </div>
+                @else
+                    {{-- 3-Column Tournament Tree on lg+, Clean Stacked Rounds on Mobile/Tablet --}}
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-4 items-stretch">
+                        {{-- Round 1: Quarterfinals (8 Besar) --}}
+                        <div class="lg:col-span-4 flex flex-col justify-between space-y-3">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">8 Besar (Quarterfinal)</span>
+                                <span class="text-[11px] text-zinc-400">4 Match</span>
+                            </div>
 
-                    {{-- Connector Arrows (Desktop) --}}
-                    <div class="hidden lg:flex lg:col-span-1 flex-col justify-around py-10 items-center text-[#FF6A00]/50">
-                        <div class="h-24 w-full border-y-2 border-r-2 border-[#FF6A00]/30 rounded-r-xl"></div>
-                        <div class="h-24 w-full border-y-2 border-r-2 border-[#FF6A00]/30 rounded-r-xl"></div>
-                    </div>
-
-                    {{-- Round 2: Semifinals (4 Besar) --}}
-                    <div class="lg:col-span-3 flex flex-col justify-between">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-3 lg:mb-0">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">Semifinal</span>
-                            <span class="text-[11px] text-zinc-400">2 Match</span>
-                        </div>
-
-                        <div class="flex-1 flex flex-col justify-around gap-4">
-                            @foreach ($brackets[$cat]['semifinals'] as $match)
-                                <div class="rounded-xl border border-[#FF6A00]/30 bg-[#161414] p-3.5 space-y-2 shadow-[0_6px_20px_rgba(0,0,0,0.4)]">
-                                    <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                                        <span class="text-[#FFC107]">{{ $match['code'] }}</span>
-                                        <span>{{ $match['time'] }}</span>
-                                    </div>
-                                    <div class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs sm:text-sm {{ $match['winner'] === 'A' ? 'bg-[#E50914]/20 border border-[#FF6A00]/40 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <span class="text-[10px] font-bold text-[#FFC107] shrink-0">{{ $match['seedA'] }}</span>
-                                            <span class="truncate">{{ $match['teamA'] }}</span>
+                            <div class="space-y-3">
+                                @forelse ($brackets[$cat]['quarterfinals'] ?? [] as $match)
+                                    <div class="rounded-xl border border-white/10 bg-[#141416] p-3 space-y-1.5 relative">
+                                        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                                            <span class="text-[#FF6A00]">{{ $match['code'] }}</span>
+                                            <span>{{ $match['time'] }}</span>
                                         </div>
-                                        <span class="ml-2 shrink-0 rounded px-2 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'A' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreA'] }}</span>
-                                    </div>
-                                    <div class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs sm:text-sm {{ $match['winner'] === 'B' ? 'bg-[#E50914]/20 border border-[#FF6A00]/40 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
-                                        <div class="flex items-center gap-2 min-w-0">
-                                            <span class="text-[10px] font-bold text-zinc-500 shrink-0">{{ $match['seedB'] }}</span>
-                                            <span class="truncate">{{ $match['teamB'] }}</span>
+                                        <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs sm:text-sm {{ $match['winner'] === 'A' ? 'bg-[#E50914]/15 border border-[#FF6A00]/30 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-[10px] font-bold text-[#FFC107] shrink-0">{{ $match['seedA'] }}</span>
+                                                <span class="truncate">{{ $match['teamA'] }}</span>
+                                            </div>
+                                            <span class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'A' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreA'] }}</span>
                                         </div>
-                                        <span class="ml-2 shrink-0 rounded px-2 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'B' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreB'] }}</span>
+                                        <div class="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs sm:text-sm {{ $match['winner'] === 'B' ? 'bg-[#E50914]/15 border border-[#FF6A00]/30 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-[10px] font-bold text-zinc-500 shrink-0">{{ $match['seedB'] }}</span>
+                                                <span class="truncate">{{ $match['teamB'] }}</span>
+                                            </div>
+                                            <span class="ml-2 shrink-0 rounded px-1.5 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'B' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreB'] }}</span>
+                                        </div>
                                     </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    {{-- Connector to Grand Final (Desktop) --}}
-                    <div class="hidden lg:flex lg:col-span-1 items-center justify-center py-16">
-                        <div class="h-44 w-full border-y-2 border-r-2 border-[#FFC107]/40 rounded-r-xl relative">
-                            <span class="absolute -right-2 top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-[#FFC107] shadow-[0_0_10px_#FFC107]"></span>
-                        </div>
-                    </div>
-
-                    {{-- Round 3: Grand Final --}}
-                    <div class="lg:col-span-3 flex flex-col justify-between">
-                        <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-3 lg:mb-0">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">🏆 Grand Final</span>
-                            <span class="rounded bg-[#E50914]/25 px-2 py-0.5 text-[10px] font-bold text-[#FFC107]">{{ $brackets[$cat]['final']['format'] }}</span>
-                        </div>
-
-                        <div class="flex-1 flex flex-col justify-center">
-                            <div class="rounded-2xl border border-[#FFC107]/45 bg-gradient-to-br from-[#2a1212] via-[#1a1212] to-[#120e0e] p-4 space-y-3 shadow-[0_12px_32px_rgba(229,9,20,0.28)]">
-                                <div class="flex items-center justify-between text-[11px] font-bold text-[#FFC107]">
-                                    <span>{{ $brackets[$cat]['final']['code'] }}</span>
-                                    <span class="text-zinc-300">{{ $brackets[$cat]['final']['time'] }}</span>
-                                </div>
-
-                                <div class="rounded-xl border border-white/10 bg-[#120e0e] px-3 py-2.5 flex items-center justify-between text-sm font-bold text-white">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="text-[11px] text-[#FFC107]">{{ $brackets[$cat]['final']['seedA'] }}</span>
-                                        <span class="truncate">{{ $brackets[$cat]['final']['teamA'] }}</span>
+                                @empty
+                                    <div class="rounded-xl border border-dashed border-white/10 bg-[#141416]/70 p-4 text-center text-xs text-zinc-400">
+                                        Jadwal 8 Besar belum tersedia.
                                     </div>
-                                    <span class="rounded bg-[#E50914]/30 border border-[#FF6A00]/40 px-2 py-0.5 text-[11px] text-[#FFC107]">{{ $brackets[$cat]['final']['scoreA'] }}</span>
-                                </div>
-
-                                <div class="flex items-center justify-center gap-2 text-[10px] font-black tracking-widest text-[#FF6A00] uppercase">
-                                    <span class="h-px flex-1 bg-white/10"></span>
-                                    <span>VS</span>
-                                    <span class="h-px flex-1 bg-white/10"></span>
-                                </div>
-
-                                <div class="rounded-xl border border-white/10 bg-[#120e0e] px-3 py-2.5 flex items-center justify-between text-sm font-bold text-white">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="text-[11px] text-[#FFC107]">{{ $brackets[$cat]['final']['seedB'] }}</span>
-                                        <span class="truncate">{{ $brackets[$cat]['final']['teamB'] }}</span>
-                                    </div>
-                                    <span class="rounded bg-white/10 px-2 py-0.5 text-[11px] text-zinc-200">{{ $brackets[$cat]['final']['scoreB'] }}</span>
-                                </div>
-
-                                <div class="rounded-xl border border-dashed border-[#FFC107]/35 bg-[#FFC107]/5 p-2.5 text-center">
-                                    <div class="text-[10px] font-bold uppercase tracking-widest text-[#FFC107]">🏆 Juara INTERN UNAMA 2026</div>
-                                    <div class="mt-0.5 text-xs font-semibold text-zinc-400">Menunggu Pemenang Final</div>
-                                </div>
+                                @endforelse
                             </div>
                         </div>
+
+                        {{-- Connector Arrows (Desktop) --}}
+                        <div class="hidden lg:flex lg:col-span-1 flex-col justify-around py-10 items-center text-[#FF6A00]/50">
+                            <div class="h-24 w-full border-y-2 border-r-2 border-[#FF6A00]/30 rounded-r-xl"></div>
+                            <div class="h-24 w-full border-y-2 border-r-2 border-[#FF6A00]/30 rounded-r-xl"></div>
+                        </div>
+
+                        {{-- Round 2: Semifinals (4 Besar) --}}
+                        <div class="lg:col-span-3 flex flex-col justify-between">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-3 lg:mb-0">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">Semifinal</span>
+                                <span class="text-[11px] text-zinc-400">2 Match</span>
+                            </div>
+
+                            <div class="flex-1 flex flex-col justify-around gap-4">
+                                @forelse ($brackets[$cat]['semifinals'] ?? [] as $match)
+                                    <div class="rounded-xl border border-[#FF6A00]/30 bg-[#161414] p-3.5 space-y-2 shadow-[0_6px_20px_rgba(0,0,0,0.4)]">
+                                        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+                                            <span class="text-[#FFC107]">{{ $match['code'] }}</span>
+                                            <span>{{ $match['time'] }}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs sm:text-sm {{ $match['winner'] === 'A' ? 'bg-[#E50914]/20 border border-[#FF6A00]/40 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-[10px] font-bold text-[#FFC107] shrink-0">{{ $match['seedA'] }}</span>
+                                                <span class="truncate">{{ $match['teamA'] }}</span>
+                                            </div>
+                                            <span class="ml-2 shrink-0 rounded px-2 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'A' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreA'] }}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs sm:text-sm {{ $match['winner'] === 'B' ? 'bg-[#E50914]/20 border border-[#FF6A00]/40 text-white font-bold' : 'bg-[#0d0d0f] text-zinc-400' }}">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-[10px] font-bold text-zinc-500 shrink-0">{{ $match['seedB'] }}</span>
+                                                <span class="truncate">{{ $match['teamB'] }}</span>
+                                            </div>
+                                            <span class="ml-2 shrink-0 rounded px-2 py-0.5 text-xs font-extrabold {{ $match['winner'] === 'B' ? 'bg-[#E50914] text-white' : 'bg-white/5 text-zinc-400' }}">{{ $match['scoreB'] }}</span>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="rounded-xl border border-dashed border-white/10 bg-[#161414]/70 p-4 text-center text-xs text-zinc-400">
+                                        Jadwal Semifinal belum tersedia.
+                                    </div>
+                                @endforelse
+                            </div>
+                        </div>
+
+                        {{-- Connector to Grand Final (Desktop) --}}
+                        <div class="hidden lg:flex lg:col-span-1 items-center justify-center py-16">
+                            <div class="h-44 w-full border-y-2 border-r-2 border-[#FFC107]/40 rounded-r-xl relative">
+                                <span class="absolute -right-2 top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-[#FFC107] shadow-[0_0_10px_#FFC107]"></span>
+                            </div>
+                        </div>
+
+                        {{-- Round 3: Grand Final --}}
+                        <div class="lg:col-span-3 flex flex-col justify-between">
+                            @if (!empty($brackets[$cat]['final']))
+                                <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-3 lg:mb-0">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">🏆 Grand Final</span>
+                                    <span class="rounded bg-[#E50914]/25 px-2 py-0.5 text-[10px] font-bold text-[#FFC107]">{{ $brackets[$cat]['final']['format'] ?? 'TBD' }}</span>
+                                </div>
+
+                                <div class="flex-1 flex flex-col justify-center">
+                                    <div class="rounded-2xl border border-[#FFC107]/45 bg-gradient-to-br from-[#2a1212] via-[#1a1212] to-[#120e0e] p-4 space-y-3 shadow-[0_12px_32px_rgba(229,9,20,0.28)]">
+                                        <div class="flex items-center justify-between text-[11px] font-bold text-[#FFC107]">
+                                            <span>{{ $brackets[$cat]['final']['code'] ?? 'GRAND FINAL' }}</span>
+                                            <span class="text-zinc-300">{{ $brackets[$cat]['final']['time'] ?? 'Coming Soon' }}</span>
+                                        </div>
+
+                                        <div class="rounded-xl border border-white/10 bg-[#120e0e] px-3 py-2.5 flex items-center justify-between text-sm font-bold text-white">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-[11px] text-[#FFC107]">{{ $brackets[$cat]['final']['seedA'] ?? '-' }}</span>
+                                                <span class="truncate">{{ $brackets[$cat]['final']['teamA'] ?? 'TBD' }}</span>
+                                            </div>
+                                            <span class="rounded bg-[#E50914]/30 border border-[#FF6A00]/40 px-2 py-0.5 text-[11px] text-[#FFC107]">{{ $brackets[$cat]['final']['scoreA'] ?? 'VS' }}</span>
+                                        </div>
+
+                                        <div class="flex items-center justify-center gap-2 text-[10px] font-black tracking-widest text-[#FF6A00] uppercase">
+                                            <span class="h-px flex-1 bg-white/10"></span>
+                                            <span>VS</span>
+                                            <span class="h-px flex-1 bg-white/10"></span>
+                                        </div>
+
+                                        <div class="rounded-xl border border-white/10 bg-[#120e0e] px-3 py-2.5 flex items-center justify-between text-sm font-bold text-white">
+                                            <div class="flex items-center gap-2 min-w-0">
+                                                <span class="text-[11px] text-[#FFC107]">{{ $brackets[$cat]['final']['seedB'] ?? '-' }}</span>
+                                                <span class="truncate">{{ $brackets[$cat]['final']['teamB'] ?? 'TBD' }}</span>
+                                            </div>
+                                            <span class="rounded bg-white/10 px-2 py-0.5 text-[11px] text-zinc-200">{{ $brackets[$cat]['final']['scoreB'] ?? 'TBD' }}</span>
+                                        </div>
+
+                                        <div class="rounded-xl border border-dashed border-[#FFC107]/35 bg-[#FFC107]/5 p-2.5 text-center">
+                                            <div class="text-[10px] font-bold uppercase tracking-widest text-[#FFC107]">🏆 Juara INTERN UNAMA 2026</div>
+                                            <div class="mt-0.5 text-xs font-semibold text-zinc-400">Menunggu Pemenang Final</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="flex h-full items-center justify-center rounded-xl border border-dashed border-[#FF6A00]/30 bg-[#1A1A1A]/60 p-6 text-center text-xs text-orange-200/70">
+                                    Bagan pertandingan akan ditampilkan setelah Technical Meeting.
+                                </div>
+                            @endif
+                        </div>
                     </div>
-                </div>
+                @endif
             </div>
         @endforeach
     </div>
@@ -276,7 +300,7 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-[#FF6A00]/15">
-                                @foreach ($leaderboards[$catKey] as $row)
+                                @forelse ($leaderboards[$catKey] ?? [] as $row)
                                     <tr>
                                         <td class="px-3 py-2.5 font-bold text-white">{{ $row['rank'] }}</td>
                                         <td class="px-3 py-2.5 font-semibold text-slate-100">{{ $row['team'] }}</td>
@@ -284,7 +308,13 @@
                                         <td class="px-3 py-2.5 text-center text-slate-300">{{ $row['played'] }}</td>
                                         <td class="px-3 py-2.5 text-right font-extrabold text-white">{{ $row['points'] }}</td>
                                     </tr>
-                                @endforeach
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="px-3 py-6 text-center text-xs sm:text-sm text-orange-200/60">
+                                            Belum ada data klasemen saat ini.
+                                        </td>
+                                    </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
