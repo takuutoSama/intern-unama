@@ -8,7 +8,9 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class AuthController extends Controller
 {
@@ -68,15 +70,35 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:120', 'unique:users,email'],
             'tournament_category' => ['required', 'in:ml,futsal'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'photo.image' => 'File foto profil harus berupa gambar.',
+            'photo.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'tournament_category' => $validated['tournament_category'],
-            'password' => $validated['password'],
-        ]);
+        $photoPath = null;
+
+        if ($request->hasFile('photo')) {
+            $photoPath = $request->file('photo')->store('users/photos', 'public');
+        }
+
+        try {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'tournament_category' => $validated['tournament_category'],
+                'photo_path' => $photoPath,
+                'password' => $validated['password'],
+            ]);
+        } catch (Throwable $e) {
+            if ($photoPath && Storage::disk('public')->exists($photoPath)) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
+            throw $e;
+        }
 
         Auth::login($user);
         $request->session()->regenerate();

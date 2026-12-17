@@ -16,6 +16,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'department',
     'captain_name',
     'captain_nim',
+    'captain_photo',
+    'captain_identity_photo',
     'whatsapp',
     'members',
     'roster',
@@ -47,6 +49,18 @@ class Team extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the public URL for the captain's photo.
+     */
+    public function getCaptainPhotoUrlAttribute(): ?string
+    {
+        if (! $this->captain_photo) {
+            return null;
+        }
+
+        return asset('storage/'.ltrim($this->captain_photo, '/'));
     }
 
     /**

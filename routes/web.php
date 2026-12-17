@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\TournamentController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserPhotoController;
 
 Route::get('/', [TournamentController::class, 'index'])->name('home');
 Route::post('/daftar-tim', [TournamentController::class, 'registerTeam'])->name('tournaments.register');
@@ -28,4 +29,16 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard/admin', [DashboardController::class, 'adminDashboard'])->name('dashboard.admin');
     Route::patch('/dashboard/admin/teams/{team}', [DashboardController::class, 'updateTeamStatus'])->name('dashboard.admin.teams.status');
     Route::delete('/dashboard/admin/teams/{team}', [DashboardController::class, 'destroyTeam'])->name('dashboard.admin.teams.destroy');
-});
+
+    Route::post('/user/photo', [UserPhotoController::class, 'update'])
+    ->name('user.photo.update');
+Route::delete('/user/photo', [UserPhotoController::class, 'destroy'])
+    ->name('user.photo.destroy');
+
+Route::get('/teams/{team}/captain-identity-photo', [DashboardController::class, 'showCaptainIdentityPhoto'])
+    ->name('teams.captain-identity-photo');
+Route::get('/teams/{team}/members/{index}/identity-photo', [DashboardController::class, 'showMemberIdentityPhoto'])
+    ->whereNumber('index')
+    ->name('teams.members.identity-photo');
+    });
+

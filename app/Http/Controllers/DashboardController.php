@@ -8,10 +8,13 @@ use App\Models\Team;
 use App\Models\User;
 use App\Notifications\TeamRejectedNotification;
 use App\Services\WhatsAppService;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class DashboardController extends Controller
@@ -81,6 +84,8 @@ class DashboardController extends Controller
             return redirect()->route($user->dashboardRoute());
         }
 
+        $isUmum = $request->input('participant_type') === 'umum';
+
         $validated = $request->validate([
             'participant_type' => ['required', 'in:mahasiswa,umum'],
             'team_name' => ['required', 'string', 'max:80'],
@@ -88,53 +93,166 @@ class DashboardController extends Controller
             'captain_name' => ['required', 'string', 'max:80'],
             'captain_nim' => ['required', 'string', 'max:30'],
             'whatsapp' => ['required', 'string', 'max:25'],
+            'captain_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'captain_identity_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'members' => ['nullable', 'array', 'min:1'],
             'members.*.name' => ['required_with:members', 'string', 'max:80'],
             'members.*.nim' => ['required_with:members', 'string', 'max:30'],
             'members.*.extra' => ['nullable', 'string', 'max:60'],
+            'members.*.identity_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'roster' => ['nullable', 'string', 'max:600'],
+        ], [
+            'captain_photo.image' => 'Foto ketua tim harus berupa gambar.',
+            'captain_photo.mimes' => 'Format foto ketua tim harus JPG, JPEG, PNG, atau WEBP.',
+            'captain_photo.max' => 'Ukuran foto ketua tim maksimal 2 MB.',
+            'captain_identity_photo.image' => 'Foto tanda pengenal ketua harus berupa gambar.',
+            'captain_identity_photo.mimes' => 'Format foto tanda pengenal ketua harus JPG, JPEG, PNG, atau WEBP.',
+            'captain_identity_photo.max' => 'Ukuran foto tanda pengenal ketua maksimal 2 MB.',
+            'members.*.identity_photo.image' => 'Foto KTM/identitas anggota harus berupa gambar.',
+            'members.*.identity_photo.mimes' => 'Format foto KTM/identitas anggota harus JPG, JPEG, PNG, atau WEBP.',
+            'members.*.identity_photo.max' => 'Ukuran foto KTM/identitas anggota maksimal 2 MB.',
         ]);
 
-        $members = collect($validated['members'] ?? [])
-            ->filter(fn (array $m): bool => trim($m['name'] ?? '') !== '')
-            ->values()
-            ->all();
+        $storedPublicFiles = [];
+        $storedPrivateFiles = [];
 
-        if (empty($members) && empty(trim((string) ($validated['roster'] ?? '')))) {
-            return back()
-                ->withErrors(['members' => 'Minimal masukkan 1 anggota tim.'])
-                ->withInput();
+        try {
+            $members = [];
+
+            foreach ($validated['members'] ?? [] as $index => $m) {
+                $name = trim((string) ($m['name'] ?? ''));
+
+                if ($name === '') {
+                    continue;
+                }
+
+                $identityPhotoPath = null;
+
+                if ($isUmum && $request->hasFile("members.{$index}.identity_photo")) {
+                    $identityPhotoPath = $request->file("members.{$index}.identity_photo")
+                        ->store('identity-docs', 'local');
+                    $storedPrivateFiles[] = $identityPhotoPath;
+                }
+
+                $members[] = [
+                    'name' => $name,
+                    'nim' => trim((string) ($m['nim'] ?? '')),
+                    'extra' => trim((string) ($m['extra'] ?? '')),
+                    'identity_photo' => $identityPhotoPath,
+                ];
+            }
+
+            if (empty($members) && empty(trim((string) ($validated['roster'] ?? '')))) {
+                if (! empty($storedPrivateFiles)) {
+                    Storage::disk('local')->delete($storedPrivateFiles);
+                }
+
+                return back()
+                    ->withErrors(['members' => 'Minimal masukkan 1 anggota tim.'])
+                    ->withInput();
+            }
+
+            $captainPhotoPath = null;
+
+            if ($request->hasFile('captain_photo')) {
+                $captainPhotoPath = $request->file('captain_photo')->store('teams/captains', 'public');
+                $storedPublicFiles[] = $captainPhotoPath;
+            }
+
+            $captainIdentityPath = null;
+
+            if ($isUmum && $request->hasFile('captain_identity_photo')) {
+                $captainIdentityPath = $request->file('captain_identity_photo')->store('identity-docs', 'local');
+                $storedPrivateFiles[] = $captainIdentityPath;
+            }
+
+            $idLabel = $isUmum ? 'NIK' : 'NIM';
+
+            $rosterText = ! empty($members)
+                ? collect($members)->map(function (array $m, int $idx) use ($idLabel): string {
+                    $extra = trim((string) ($m['extra'] ?? ''));
+
+                    return ($idx + 1).". {$m['name']} ({$idLabel}: {$m['nim']})".($extra !== '' ? " - {$extra}" : '');
+                })->implode("\n")
+                : (string) $validated['roster'];
+
+            Team::create([
+                'user_id' => $user->id,
+                'category' => $category,
+                'participant_type' => $validated['participant_type'],
+                'team_name' => $validated['team_name'],
+                'department' => $validated['department'],
+                'captain_name' => $validated['captain_name'],
+                'captain_nim' => $validated['captain_nim'],
+                'captain_photo' => $captainPhotoPath,
+                'captain_identity_photo' => $captainIdentityPath,
+                'whatsapp' => $validated['whatsapp'],
+                'members' => $members,
+                'roster' => $rosterText,
+                'status' => 'Menunggu Pembayaran',
+            ]);
+        } catch (Throwable $e) {
+            if (! empty($storedPublicFiles)) {
+                Storage::disk('public')->delete($storedPublicFiles);
+            }
+
+            if (! empty($storedPrivateFiles)) {
+                Storage::disk('local')->delete($storedPrivateFiles);
+            }
+
+            throw $e;
         }
-
-        $idLabel = $validated['participant_type'] === 'umum' ? 'NIK' : 'NIM';
-
-        $rosterText = ! empty($members)
-            ? collect($members)->map(function (array $m, int $idx) use ($idLabel): string {
-                $extra = trim((string) ($m['extra'] ?? ''));
-
-                return ($idx + 1).". {$m['name']} ({$idLabel}: {$m['nim']})".($extra !== '' ? " - {$extra}" : '');
-            })->implode("\n")
-            : (string) $validated['roster'];
-
-        Team::create([
-            'user_id' => $user->id,
-            'category' => $category,
-            'participant_type' => $validated['participant_type'],
-            'team_name' => $validated['team_name'],
-            'department' => $validated['department'],
-            'captain_name' => $validated['captain_name'],
-            'captain_nim' => $validated['captain_nim'],
-            'whatsapp' => $validated['whatsapp'],
-            'members' => $members,
-            'roster' => $rosterText,
-            'status' => 'Menunggu Pembayaran',
-        ]);
 
         $label = $category === 'ml' ? 'Mobile Legends' : 'Futsal';
 
         return redirect()
             ->route($user->dashboardRoute())
             ->with('dashboard_success', "Tim {$label} \"{$validated['team_name']}\" berhasil didaftarkan! Silakan upload bukti pembayaran untuk verifikasi panitia.");
+    }
+
+    /**
+     * Serve the captain's private identity photo to admins or the owning user.
+     */
+    public function showCaptainIdentityPhoto(Request $request, Team $team): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->isAdmin() || $team->user_id === $user->id, 403);
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        abort_unless(
+            $team->captain_identity_photo && $disk->exists($team->captain_identity_photo),
+            404
+        );
+
+        return $disk->response($team->captain_identity_photo);
+    }
+
+    /**
+     * Serve a team member's private identity photo (KTM/KTP) to admins or the owning user.
+     */
+    public function showMemberIdentityPhoto(Request $request, Team $team, int $index): StreamedResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($user->isAdmin() || $team->user_id === $user->id, 403);
+
+        $members = is_array($team->members) ? $team->members : [];
+        $path = $members[$index]['identity_photo'] ?? null;
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        abort_unless(
+            is_string($path) && $path !== '' && $disk->exists($path),
+            404
+        );
+
+        return $disk->response($path);
     }
 
     /**
@@ -271,6 +389,26 @@ class DashboardController extends Controller
 
         if (! $user->isAdmin()) {
             return redirect()->route($user->dashboardRoute());
+        }
+
+        if ($team->payment_proof && Storage::disk('public')->exists($team->payment_proof)) {
+            Storage::disk('public')->delete($team->payment_proof);
+        }
+
+        if ($team->captain_photo && Storage::disk('public')->exists($team->captain_photo)) {
+            Storage::disk('public')->delete($team->captain_photo);
+        }
+
+        if ($team->captain_identity_photo && Storage::disk('local')->exists($team->captain_identity_photo)) {
+            Storage::disk('local')->delete($team->captain_identity_photo);
+        }
+
+        foreach (is_array($team->members) ? $team->members : [] as $member) {
+            $idPhoto = $member['identity_photo'] ?? null;
+
+            if (is_string($idPhoto) && $idPhoto !== '' && Storage::disk('local')->exists($idPhoto)) {
+                Storage::disk('local')->delete($idPhoto);
+            }
         }
 
         $teamName = $team->team_name;

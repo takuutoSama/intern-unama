@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'nim', 'email', 'tournament_category', 'role', 'password'])]
+#[Fillable(['name', 'nim', 'email', 'tournament_category', 'role', 'photo_path', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -61,5 +61,17 @@ class User extends Authenticatable
         return $this->tournament_category === 'ml'
             ? 'dashboard.ml'
             : 'dashboard.futsal';
+    }
+
+    /**
+     * Get the public URL for the user's profile photo.
+     */
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (!$this->photo_path) {
+            return null;
+        }
+
+        return asset('storage/' . ltrim($this->photo_path, '/'));
     }
 }

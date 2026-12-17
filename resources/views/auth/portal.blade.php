@@ -8,8 +8,16 @@
     <main class="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div class="w-full max-w-lg">
             @php
-                $activeTab = session('auth_tab') ?? ($errors->has('name') || $errors->has('nim') || $errors->has('email') || $errors->has('tournament_category') || $errors->has('password') && old('name') ? 'register' : $defaultTab);
-                $selectedCat = old('tournament_category', $preselectedCategory);
+                $activeTab = session('auth_tab') ?? ($errors->has('name')
+                    || $errors->has('nim')
+                    || $errors->has('email')
+                    || $errors->has('tournament_category')
+                    || $errors->has('photo')
+                    || ($errors->has('password') && old('name'))
+                        ? 'register'
+                        : $defaultTab
+                );
+                $selectedCat = old('tournament_category',$preselectedCategory);
             @endphp
 
             <div class="glass-card rounded-2xl p-5 sm:p-7 shadow-[0_20px_60px_-15px_rgba(229,9,20,0.45)]">
@@ -73,7 +81,7 @@
                 </form>
 
                 {{-- 2. REGISTER FORM WITH 2 CHOICES (ML OR FUTSAL) --}}
-                <form id="form-register" action="{{ route('register.submit') }}" method="POST" class="mt-5 space-y-4 {{ $activeTab === 'register' ? '' : 'hidden' }}">
+                <form id="form-register" action="{{ route('register.submit') }}" method="POST" enctype="multipart/form-data" class="mt-5 space-y-4 {{ $activeTab === 'register' ? '' : 'hidden' }}">
                     @csrf
 
                     {{-- 2 Choices: ML or Futsal --}}
@@ -118,6 +126,24 @@
                         <input id="reg-email" name="email" type="email" required value="{{ old('email') }}" placeholder="nama@unama.ac.id" class="w-full rounded-xl border border-[#FF6A00]/35 bg-[#1A1A1A] px-3.5 py-2.5 text-sm text-white placeholder-purple-300/40 focus:border-[#FF6A00] focus:outline-none">
                     </div>
 
+                    {{-- Upload Foto Profil (Opsional) --}}
+                    <div>
+                        <label for="reg-photo" class="block text-xs font-semibold uppercase tracking-wider text-orange-100 mb-1.5">Foto Profil</label>
+                        <div class="flex items-center gap-3 rounded-xl border border-[#FF6A00]/35 bg-[#1A1A1A] p-2.5">
+                            <img id="reg-photo-preview" src="" alt="Preview Foto Profil" class="hidden h-12 w-12 shrink-0 rounded-xl object-cover border border-[#FF6A00]/45">
+                            <div id="reg-photo-placeholder" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-[#FF6A00]/40 bg-[#120e0e] text-[10px] font-bold text-[#FFC107]">
+                                FOTO
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <input id="reg-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-zinc-200 file:mr-3 file:rounded-lg file:border-0 file:bg-[#FF6A00]/25 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#FFC107] hover:file:bg-[#FF6A00]/35 cursor-pointer">
+                                <p class="mt-1 text-[10px] text-zinc-400">JPG, PNG, atau WEBP (maks. 2 MB). Bisa diubah nanti di dasbor.</p>
+                            </div>
+                        </div>
+                        @error('photo')
+                            <p class="mt-1 text-xs text-rose-300">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label for="reg-password" class="block text-xs font-semibold uppercase tracking-wider text-orange-100 mb-1.5">Kata Sandi</label>
@@ -148,7 +174,7 @@
         const loginTab = document.getElementById('auth-tab-login');
         const registerTab = document.getElementById('auth-tab-register');
 
-        const active = ['bg-gradient-to-r', 'from-purple-700', 'to-violet-600', 'text-white', 'shadow-[0_0_16px_rgba(229,9,20,0.5)]'];
+        const active = ['bg-gradient-to-r', 'from-[#E50914]', 'to-[#FF6A00]', 'text-white', 'shadow-[0_0_16px_rgba(229,9,20,0.5)]'];
         const inactive = ['text-zinc-300', 'hover:text-white'];
 
         if (tab === 'login') {
@@ -167,5 +193,24 @@
             loginTab.classList.add(...inactive);
         }
     }
+
+    document.getElementById('reg-photo')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        const preview = document.getElementById('reg-photo-preview');
+        const placeholder = document.getElementById('reg-photo-placeholder');
+
+        if (!preview || !placeholder) return;
+
+        if (!file) {
+            preview.src = '';
+            preview.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+    });
 </script>
 @endpush
