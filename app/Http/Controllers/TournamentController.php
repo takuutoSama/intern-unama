@@ -19,23 +19,9 @@ class TournamentController extends Controller
             [
                 'day' => '01',
                 'month' => 'Des',
-                'title' => 'Pengumuman Pendaftaran Turnamen INTERN UNAMA 2026',
-                'summary' => 'Pendaftaran resmi dibuka untuk seluruh mahasiswa aktif Universitas Dinamika Bangsa pada cabang Futsal dan Mobile Legends: Bang Bang.',
-                'details' => 'Setiap program studi dapat mengirimkan maksimal 2 tim per kategori. Siapkan KTM aktif dan data lengkap anggota tim sebelum batas akhir pendaftaran.',
-            ],
-            [
-                'day' => '03',
-                'month' => 'Des',
-                'title' => 'Technical Meeting & Pembagian Grup',
-                'summary' => 'Perwakilan kapten tim wajib hadir untuk pembacaan regulasi pertandingan, verifikasi berkas, dan pengundian bagan grup.',
-                'details' => 'Dilaksanakan di Aula Utama UNAMA pukul 13.00 WIB. Kehadiran kapten bersifat wajib sebagai syarat sah keikutsertaan tim.',
-            ],
-            [
-                'day' => '05',
-                'month' => 'Des',
-                'title' => 'Pelaksanaan Turnamen',
-                'summary' => 'Rangkaian babak penyisihan hingga grand final akan digelar secara meriah di lingkungan kampus Universitas Dinamika Bangsa.',
-                'details' => 'Pastikan seluruh pemain hadir 30 menit sebelum jadwal pertandingan dimulai dengan mengenakan seragam tim yang telah didaftarkan.',
+                'title' => 'Ketentuan Anggota Tim',
+                'summary' => 'Anggota tim diperbolehkan berasal dari program studi (prodi) yang berbeda, namun wajib berasal dari fakultas dan angkatan yang sama.',
+                'details' => 'Pastikan seluruh anggota telah menyiapkan KTM aktif serta data diri lengkap sebelum batas akhir pendaftaran.',
             ],
         ];
 
