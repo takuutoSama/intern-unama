@@ -28,21 +28,21 @@ class TournamentController extends Controller
         $schedules = [
             [
                 'title' => 'Pendaftaran',
-                'date' => '01 - 07 Desember 2026',
-                'status' => 'completed',
-                'note' => 'Registrasi online & verifikasi KTM mahasiswa aktif UNAMA.',
+                'date' => '18 Desember 2026 - 08 Januari 2027',
+                'status' => 'active',
+                'note' => 'Pendaftaran Futsal dibuka hingga 01 Januari 2027. Pendaftaran Mobile Legends dibuka hingga 08 Januari 2027.',
             ],
             [
                 'title' => 'Technical Meeting',
-                'date' => '08 Desember 2026',
-                'status' => 'completed',
-                'note' => 'Pembahasan regulasi resmi & drawing bracket pertandingan.',
+                'date' => '-',
+                'status' => 'active',
+                'note' => 'Tanggal Technical Meeting akan diumumkan lebih lanjut oleh panitia.',
             ],
             [
                 'title' => 'Pelaksanaan',
-                'date' => '10 - 14 Desember 2026',
+                'date' => '08 - 16 Januari 2027',
                 'status' => 'active',
-                'note' => 'Babak penyisihan, semifinal, dan grand final memperebutkan piala rektor.',
+                'note' => 'Futsal dilaksanakan pada 08 - 09 Januari 2027, sedangkan Mobile Legends dilaksanakan pada 15 - 16 Januari 2027.',
             ],
         ];
 
