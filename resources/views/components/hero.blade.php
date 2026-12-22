@@ -65,12 +65,13 @@
             </div>
 
             {{-- Right Column: Hero Image --}}
-            <div class="lg:col-span-6 relative">
-                <div class="relative mx-auto max-w-xl lg:max-w-none h-[240px] sm:h-[310px] lg:h-[340px] rounded-2xl overflow-hidden border border-[#FF6A00]/40 bg-[#1A1A1A] shadow-[0_20px_60px_-15px_rgba(229,9,20,0.45)]">
-                    <img src="{{ asset('images/hero.jpeg') }}"
-                         alt="UNAMA Tournament - Futsal & Mobile Legends"
+            <div class="lg:col-span-6 relative flex justify-center lg:justify-end">
+                <div class="relative mx-auto lg:mx-0 w-full max-w-[360px] aspect-[1132/1600] rounded-2xl overflow-hidden border border-[#FF6A00]/40 bg-[#1A1A1A] shadow-[0_20px_60px_-15px_rgba(229,9,20,0.45)]"
+                     style="max-width: 360px; aspect-ratio: 1132 / 1600;">
+                    <img src="{{ asset('images/poster.jpg') }}"
+                         alt="Poster UNAMA Intern League - Campus Hype Clash"
                          class="h-full w-full object-cover object-center">
-                    <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-[#FF6A00]/25 bg-gradient-to-t from-[#120d0d]/35 via-transparent to-transparent"></div>
+                    <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-[#FF6A00]/25 bg-gradient-to-t from-[#120d0d]/25 via-transparent to-transparent"></div>
                 </div>
             </div>
         </div>
