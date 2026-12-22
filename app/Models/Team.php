@@ -52,6 +52,37 @@ class Team extends Model
     }
 
     /**
+     * Metadata labels for each participant type.
+     *
+     * @return array{badge: string, id_label: string, dept_label: string}
+     */
+    public static function participantTypeMeta(?string $type): array
+    {
+        return match ($type) {
+            'alumni' => [
+                'badge' => '🎓 Alumni UNAMA',
+                'id_label' => 'NIM / NIK',
+                'dept_label' => 'Prodi / Tahun Lulus',
+            ],
+            'dosen' => [
+                'badge' => '👨‍🏫 Dosen UNAMA',
+                'id_label' => 'NIDN / NIP',
+                'dept_label' => 'Prodi / Fakultas',
+            ],
+            'umum' => [
+                'badge' => '🌐 Umum',
+                'id_label' => 'NIK',
+                'dept_label' => 'Instansi / Komunitas',
+            ],
+            default => [
+                'badge' => '🎓 Mahasiswa UNAMA',
+                'id_label' => 'NIM',
+                'dept_label' => 'Prodi / Fakultas',
+            ],
+        };
+    }
+
+    /**
      * Get the public URL for the captain's photo.
      */
     public function getCaptainPhotoUrlAttribute(): ?string

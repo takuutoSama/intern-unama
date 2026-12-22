@@ -3,6 +3,7 @@
 @php
     $fee = config("tournament.fees.{$category}", 'Rp 100.000');
     $accounts = config('tournament.payment_accounts', []);
+    $typeMeta = \App\Models\Team::participantTypeMeta($team->participant_type);
 @endphp
 
 <div class="rounded-xl border border-white/10 bg-[#141416] p-4 space-y-3">
@@ -10,10 +11,10 @@
         <div>
             <h3 class="text-base font-bold text-white">{{ $team->team_name }}</h3>
             <p class="text-xs text-zinc-300">
-                {{ ($team->participant_type ?? 'mahasiswa') === 'umum' ? '🌐 Umum' : '🎓 Mahasiswa' }} • {{ $team->department }}
+                {{ $typeMeta['badge'] }} • {{ $team->department }}
             </p>
             <p class="text-xs text-zinc-400 mt-0.5">
-                Ketua: {{ $team->captain_name }} ({{ ($team->participant_type ?? 'mahasiswa') === 'umum' ? 'NIK' : 'NIM' }}: {{ $team->captain_nim ?? '-' }}) • HP: {{ $team->whatsapp }}
+                Ketua: {{ $team->captain_name }} ({{ $typeMeta['id_label'] }}: {{ $team->captain_nim ?? '-' }}) • HP: {{ $team->whatsapp }}
             </p>
         </div>
 

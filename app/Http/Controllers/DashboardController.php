@@ -84,33 +84,36 @@ class DashboardController extends Controller
             return redirect()->route($user->dashboardRoute());
         }
 
-        $isUmum = $request->input('participant_type') === 'umum';
+        $participantType = (string) $request->input('participant_type', 'mahasiswa');
 
         $validated = $request->validate([
-            'participant_type' => ['required', 'in:mahasiswa,umum'],
+            'participant_type' => ['required', 'in:mahasiswa,alumni,dosen,umum'],
             'team_name' => ['required', 'string', 'max:80'],
             'department' => ['required', 'string', 'max:100'],
             'captain_name' => ['required', 'string', 'max:80'],
             'captain_nim' => ['required', 'string', 'max:30'],
             'whatsapp' => ['required', 'string', 'max:25'],
             'captain_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'captain_identity_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'members' => ['nullable', 'array', 'min:1'],
-            'members.*.name' => ['required_with:members', 'string', 'max:80'],
-            'members.*.nim' => ['required_with:members', 'string', 'max:30'],
+            'captain_identity_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'members' => ['required', 'array', 'min:1'],
+            'members.*.name' => ['required', 'string', 'max:80'],
+            'members.*.nim' => ['required', 'string', 'max:30'],
             'members.*.extra' => ['nullable', 'string', 'max:60'],
-            'members.*.identity_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'members.*.identity_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'roster' => ['nullable', 'string', 'max:600'],
         ], [
             'captain_photo.image' => 'Foto ketua tim harus berupa gambar.',
             'captain_photo.mimes' => 'Format foto ketua tim harus JPG, JPEG, PNG, atau WEBP.',
             'captain_photo.max' => 'Ukuran foto ketua tim maksimal 2 MB.',
-            'captain_identity_photo.image' => 'Foto tanda pengenal ketua harus berupa gambar.',
-            'captain_identity_photo.mimes' => 'Format foto tanda pengenal ketua harus JPG, JPEG, PNG, atau WEBP.',
-            'captain_identity_photo.max' => 'Ukuran foto tanda pengenal ketua maksimal 2 MB.',
-            'members.*.identity_photo.image' => 'Foto KTM/identitas anggota harus berupa gambar.',
-            'members.*.identity_photo.mimes' => 'Format foto KTM/identitas anggota harus JPG, JPEG, PNG, atau WEBP.',
-            'members.*.identity_photo.max' => 'Ukuran foto KTM/identitas anggota maksimal 2 MB.',
+            'captain_identity_photo.required' => 'Foto identitas ketua tim wajib diunggah.',
+            'captain_identity_photo.image' => 'Foto identitas ketua harus berupa gambar.',
+            'captain_identity_photo.mimes' => 'Format foto identitas ketua harus JPG, JPEG, PNG, atau WEBP.',
+            'captain_identity_photo.max' => 'Ukuran foto identitas ketua maksimal 2 MB.',
+            'members.required' => 'Minimal masukkan 1 anggota tim.',
+            'members.*.identity_photo.required' => 'Foto identitas setiap anggota tim wajib diunggah.',
+            'members.*.identity_photo.image' => 'Foto identitas anggota harus berupa gambar.',
+            'members.*.identity_photo.mimes' => 'Format foto identitas anggota harus JPG, JPEG, PNG, atau WEBP.',
+            'members.*.identity_photo.max' => 'Ukuran foto identitas anggota maksimal 2 MB.',
         ]);
 
         $storedPublicFiles = [];
@@ -128,7 +131,7 @@ class DashboardController extends Controller
 
                 $identityPhotoPath = null;
 
-                if ($isUmum && $request->hasFile("members.{$index}.identity_photo")) {
+                if ($request->hasFile("members.{$index}.identity_photo")) {
                     $identityPhotoPath = $request->file("members.{$index}.identity_photo")
                         ->store('identity-docs', 'local');
                     $storedPrivateFiles[] = $identityPhotoPath;
@@ -161,12 +164,12 @@ class DashboardController extends Controller
 
             $captainIdentityPath = null;
 
-            if ($isUmum && $request->hasFile('captain_identity_photo')) {
+            if ($request->hasFile('captain_identity_photo')) {
                 $captainIdentityPath = $request->file('captain_identity_photo')->store('identity-docs', 'local');
                 $storedPrivateFiles[] = $captainIdentityPath;
             }
 
-            $idLabel = $isUmum ? 'NIK' : 'NIM';
+            $idLabel = Team::participantTypeMeta($participantType)['id_label'];
 
             $rosterText = ! empty($members)
                 ? collect($members)->map(function (array $m, int $idx) use ($idLabel): string {

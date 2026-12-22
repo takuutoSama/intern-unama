@@ -103,7 +103,9 @@
             <div class="mt-5 space-y-4">
                 @forelse ($teams as $team)
                     @php
-                        $isUmum = ($team->participant_type ?? 'mahasiswa') === 'umum';
+                        $pType = $team->participant_type ?? 'mahasiswa';
+                        $isUmum = $pType === 'umum';
+                        $typeMeta = \App\Models\Team::participantTypeMeta($pType);
                         $hasMemberIdentity = collect($team->members ?? [])->contains(
                             fn ($m) => is_array($m) && ! empty($m['identity_photo'])
                         );
@@ -119,7 +121,7 @@
                                     </span>
 
                                     <span class="rounded-lg px-2.5 py-0.5 text-[11px] font-bold uppercase {{ $isUmum ? 'bg-sky-500/15 border border-sky-400/35 text-sky-300' : 'bg-white/10 border border-white/15 text-zinc-200' }}">
-                                        {{ $isUmum ? '🌐 Umum' : '🎓 Mahasiswa' }}
+                                        {{ $typeMeta['badge'] }}
                                     </span>
 
                                     @if ($team->status === 'Terverifikasi')
@@ -143,8 +145,8 @@
 
                                 <h3 class="text-lg sm:text-xl font-extrabold text-white">{{ $team->team_name }}</h3>
                                 <p class="text-xs sm:text-sm text-zinc-300">
-                                    {{ $isUmum ? 'Instansi/Komunitas' : 'Prodi/Fakultas' }}: <span class="text-white font-medium">{{ $team->department }}</span> •
-                                    Ketua: <span class="text-white font-medium">{{ $team->captain_name }}</span> ({{$isUmum ? 'NIK' : 'NIM' }}: <span class="text-white font-medium">{{ $team->captain_nim ?? '-' }}</span>) •
+                                    {{ $typeMeta['dept_label'] }}: <span class="text-white font-medium">{{ $team->department }}</span> •
+                                    Ketua: <span class="text-white font-medium">{{ $team->captain_name }}</span> ({{ $typeMeta['id_label'] }}: <span class="text-white font-medium">{{ $team->captain_nim ?? '-' }}</span>) •
                                     HP: <span class="text-white font-medium">{{ $team->whatsapp }}</span>
                                 </p>
                                 <div class="flex items-center gap-2 text-[11px] text-zinc-400">
@@ -249,7 +251,7 @@
                                     <div class="mt-0.5 font-bold text-white">{{ $team->captain_name }}</div>
                                 </div>
                                 <div>
-                                    <div class="text-zinc-400">{{ $isUmum ? 'NIK Ketua Tim' : 'NIM Ketua Tim' }}</div>
+                                    <div class="text-zinc-400">{{ $typeMeta['id_label'] }} Ketua Tim</div>
                                     <div class="mt-0.5 font-bold text-white">{{ $team->captain_nim ?? '-' }}</div>
                                 </div>
                                 <div>
@@ -261,7 +263,7 @@
                             {{-- Foto Akun Pendaftar, Ketua Tim, & KTM/KTP Ketua --}}
                             <div class="mt-5">
                                 <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2.5">Foto Akun & Ketua Tim</h4>
-                                <div class="grid grid-cols-1 {{ $isUmum ||$team->captain_identity_photo ? 'sm:grid-cols-3' : 'sm:grid-cols-2' }} gap-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                     {{-- Foto Profil Akun User --}}
                                     <div class="rounded-xl border border-white/10 bg-[#120e0e] p-3 space-y-2">
                                         <div class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Foto Akun Pendaftar</div>
@@ -290,21 +292,19 @@
                                         @endif
                                     </div>
 
-                                    {{-- Foto Tanda KTM/KTP Ketua (Privat, khusus Umum / jika tersedia) --}}
-                                    @if ($isUmum ||$team->captain_identity_photo)
-                                        <div class="rounded-xl border border-[#FF6A00]/35 bg-[#120e0e] p-3 space-y-2">
-                                            <div class="text-[11px] font-semibold uppercase tracking-wider text-[#FFC107]">Foto KTM / KTP Ketua</div>
-                                            @if ($team->captain_identity_photo)
-                                                <a href="{{ route('teams.captain-identity-photo', $team) }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-[#FFC107]/35">
-                                                    <img src="{{ route('teams.captain-identity-photo', $team) }}" alt="Identitas ketua {{ $team->captain_name }}" loading="lazy" class="h-28 w-full object-contain bg-black/50">
-                                                </a>
-                                            @else
-                                                <div class="flex h-28 items-center justify-center rounded-lg border border-dashed border-[#FF6A00]/30 text-[11px] text-zinc-500">
-                                                    Belum diunggah
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endif
+                                    {{-- Foto Identitas Ketua (Privat) --}}
+                                    <div class="rounded-xl border border-[#FF6A00]/35 bg-[#120e0e] p-3 space-y-2">
+                                        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#FFC107]">Foto Identitas Ketua</div>
+                                        @if ($team->captain_identity_photo)
+                                            <a href="{{ route('teams.captain-identity-photo', $team) }}" target="_blank" rel="noopener noreferrer" class="block overflow-hidden rounded-lg border border-[#FFC107]/35">
+                                                <img src="{{ route('teams.captain-identity-photo', $team) }}" alt="Identitas ketua {{ $team->captain_name }}" loading="lazy" class="h-28 w-full object-contain bg-black/50">
+                                            </a>
+                                        @else
+                                            <div class="flex h-28 items-center justify-center rounded-lg border border-dashed border-[#FF6A00]/30 text-[11px] text-zinc-500">
+                                                Belum diunggah
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
 
@@ -317,11 +317,9 @@
                                                 <tr>
                                                     <th class="px-3 py-2.5">No</th>
                                                     <th class="px-3 py-2.5">Nama Anggota</th>
-                                                    <th class="px-3 py-2.5">{{ $isUmum ? 'NIK' : 'NIM' }}</th>
+                                                    <th class="px-3 py-2.5">{{ $typeMeta['id_label'] }}</th>
                                                     <th class="px-3 py-2.5">{{ $team->category === 'ml' ? 'Nickname / ID' : 'No. Punggung' }}</th>
-                                                    @if ($isUmum ||$hasMemberIdentity)
-                                                        <th class="px-3 py-2.5 text-center">KTM / KTP</th>
-                                                    @endif
+                                                    <th class="px-3 py-2.5 text-center">Identitas</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="divide-y divide-white/10">
@@ -331,23 +329,21 @@
                                                         <td class="px-3 py-2.5 font-semibold text-white">{{ $member['name'] ?? '-' }}</td>
                                                         <td class="px-3 py-2.5 text-zinc-300">{{ $member['nim'] ?? '-' }}</td>
                                                         <td class="px-3 py-2.5 text-zinc-300">{{ ($member['extra'] ?? '') !== '' ?$member['extra'] : '-' }}</td>
-                                                        @if ($isUmum ||$hasMemberIdentity)
-                                                            <td class="px-3 py-2.5 text-center">
-                                                                @if (! empty($member['identity_photo']))
-                                                                    <a href="{{ route('teams.members.identity-photo', ['team' => $team, 'index' =>$idx]) }}"
-                                                                       target="_blank" rel="noopener noreferrer"
-                                                                       class="inline-flex flex-col items-center gap-1 group">
-                                                                        <img src="{{ route('teams.members.identity-photo', ['team' => $team, 'index' =>$idx]) }}"
-                                                                             alt="KTM/KTP {{ $member['name'] ?? 'Anggota' }}"
-                                                                             loading="lazy"
-                                                                             class="h-10 w-16 rounded-md object-cover border border-[#FFC107]/40 bg-black/40 group-hover:border-[#FFC107]">
-                                                                        <span class="text-[10px] font-bold text-[#FFC107] underline">Lihat</span>
-                                                                    </a>
-                                                                @else
-                                                                    <span class="text-[11px] text-zinc-500">Belum ada</span>
-                                                                @endif
-                                                            </td>
-                                                        @endif
+                                                        <td class="px-3 py-2.5 text-center">
+                                                            @if (! empty($member['identity_photo']))
+                                                                <a href="{{ route('teams.members.identity-photo', ['team' => $team, 'index' =>$idx]) }}"
+                                                                   target="_blank" rel="noopener noreferrer"
+                                                                   class="inline-flex flex-col items-center gap-1 group">
+                                                                    <img src="{{ route('teams.members.identity-photo', ['team' => $team, 'index' =>$idx]) }}"
+                                                                         alt="Identitas {{ $member['name'] ?? 'Anggota' }}"
+                                                                         loading="lazy"
+                                                                         class="h-10 w-16 rounded-md object-cover border border-[#FFC107]/40 bg-black/40 group-hover:border-[#FFC107]">
+                                                                    <span class="text-[10px] font-bold text-[#FFC107] underline">Lihat</span>
+                                                                </a>
+                                                            @else
+                                                                <span class="text-[11px] text-zinc-500">Belum ada</span>
+                                                            @endif
+                                                        </td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>

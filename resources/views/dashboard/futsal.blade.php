@@ -16,7 +16,7 @@
         $nextMemberIndex = empty($oldMembers)
             ? 0
             : (max(array_map('intval', array_keys($oldMembers))) + 1);
-        $isOldUmum = old('participant_type', 'mahasiswa') === 'umum';
+        $oldType = old('participant_type', 'mahasiswa');
     @endphp
 
     <main class="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
@@ -94,8 +94,10 @@
                     <div>
                         <label for="futsal-participant-type" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Kategori Peserta</label>
                         <select id="futsal-participant-type" name="participant_type" onchange="toggleParticipantType(this.value)" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white focus:border-[#FF6A00] focus:outline-none">
-                            <option value="mahasiswa" {{ !$isOldUmum ? 'selected' : '' }}>🎓 Mahasiswa UNAMA (Pakai NIM)</option>
-                            <option value="umum" {{ $isOldUmum ? 'selected' : '' }}>🌐 Umum (Pakai NIK)</option>
+                            <option value="mahasiswa" {{ $oldType === 'mahasiswa' ? 'selected' : '' }}>🎓 Mahasiswa UNAMA (Pakai NIM)</option>
+                            <option value="alumni" {{ $oldType === 'alumni' ? 'selected' : '' }}>🎓 Alumni UNAMA (Pakai NIM / NIK)</option>
+                            <option value="dosen" {{ $oldType === 'dosen' ? 'selected' : '' }}>👨‍🏫 Dosen UNAMA (Pakai NIDN / NIP)</option>
+                            <option value="umum" {{ $oldType === 'umum' ? 'selected' : '' }}>🌐 Umum (Pakai NIK)</option>
                         </select>
                     </div>
 
@@ -105,8 +107,8 @@
                             <input id="futsal-team-name" name="team_name" type="text" required value="{{ old('team_name') }}" placeholder="Contoh: FTI FC" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
                         </div>
                         <div>
-                            <label id="dept-label" for="futsal-department" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">{{ $isOldUmum ? 'Asal Instansi / Komunitas' : 'Program Studi / Fakultas' }}</label>
-                            <input id="futsal-department" name="department" type="text" required value="{{ old('department') }}" placeholder="{{ $isOldUmum ? 'Contoh: Komunitas Jambi / Umum' : 'Contoh: Fakultas Teknologi Informasi' }}" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
+                            <label id="dept-label" for="futsal-department" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Program Studi / Fakultas</label>
+                            <input id="futsal-department" name="department" type="text" required value="{{ old('department') }}" placeholder="Contoh: Fakultas Teknologi Informasi" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
                         </div>
                     </div>
 
@@ -116,8 +118,8 @@
                             <input id="futsal-captain" name="captain_name" type="text" required value="{{ old('captain_name', $user->name) }}" placeholder="Nama ketua" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
                         </div>
                         <div>
-                            <label id="captain-id-label" for="futsal-captain-nim" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">{{ $isOldUmum ? 'NIK Ketua Tim' : 'NIM Ketua Tim' }}</label>
-                            <input id="futsal-captain-nim" name="captain_nim" type="text" required value="{{ old('captain_nim') }}" placeholder="{{ $isOldUmum ? '16 digit NIK KTP' : '8020220001' }}" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
+                            <label id="captain-id-label" for="futsal-captain-nim" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">NIM Ketua Tim</label>
+                            <input id="futsal-captain-nim" name="captain_nim" type="text" required value="{{ old('captain_nim') }}" placeholder="8020220001" class="w-full rounded-xl border border-white/15 bg-[#120e0e] px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
                         </div>
                         <div>
                             <label for="futsal-wa" class="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">Nomor HP / WhatsApp</label>
@@ -134,17 +136,16 @@
                         <p class="mt-1 text-[11px] text-zinc-400">JPG, PNG, atau WEBP (maks. 2 MB).</p>
                     </div>
 
-                    {{-- Foto Tanda KTM / KTP Ketua (Khusus Kategori Umum) --}}
-                    <div class="identity-upload-wrapper {{ $isOldUmum ? '' : 'hidden' }}">
-                        <label for="futsal-captain-identity-photo" class="block text-xs font-semibold uppercase tracking-wider text-[#FFC107] mb-1.5">
-                            Foto Tanda KTM / KTP Ketua (Khusus Kategori Umum)
+                    {{-- Foto Identitas Ketua (Wajib untuk semua kategori) --}}
+                    <div class="identity-upload-wrapper">
+                        <label id="captain-identity-label" for="futsal-captain-identity-photo" class="block text-xs font-semibold uppercase tracking-wider text-[#FFC107] mb-1.5">
+                            Foto Identitas Ketua (KTM / KRS / KTP) *
                         </label>
-                        <input id="futsal-captain-identity-photo" name="captain_identity_photo" type="file" accept="image/jpeg,image/png,image/webp"
+                        <input id="futsal-captain-identity-photo" name="captain_identity_photo" type="file" accept="image/jpeg,image/png,image/webp" required
                                data-preview-target="captain-identity-preview"
-                               class="identity-file-input w-full rounded-xl border border-[#FF6A00]/45 bg-[#120e0e] px-3 py-2 text-xs text-zinc-200 file:mr-3 file:rounded-lg file:border-0 file:bg-[#FF6A00]/25 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#FFC107] hover:file:bg-[#FF6A00]/35 cursor-pointer"
-                               {{ $isOldUmum ? '' : 'disabled' }}>
-                        <img id="captain-identity-preview" src="" alt="Preview Foto KTM/KTP Ketua" class="hidden mt-2 h-24 w-auto max-w-full rounded-xl object-cover border border-[#FFC107]/45">
-                        <p class="mt-1 text-[11px] text-zinc-400">Disimpan privat & hanya dapat diakses panitia atau pemilik tim (maks. 2 MB).</p>
+                               class="identity-file-input w-full rounded-xl border border-[#FF6A00]/45 bg-[#120e0e] px-3 py-2 text-xs text-zinc-200 file:mr-3 file:rounded-lg file:border-0 file:bg-[#FF6A00]/25 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-[#FFC107] hover:file:bg-[#FF6A00]/35 cursor-pointer">
+                        <img id="captain-identity-preview" src="" alt="Preview Foto Identitas Ketua" class="hidden mt-2 h-24 w-auto max-w-full rounded-xl object-cover border border-[#FFC107]/45">
+                        <p class="mt-1 text-[11px] text-zinc-400">Wajib diisi. Disimpan privat & hanya dapat diakses panitia atau pemilik tim (maks. 2 MB).</p>
                     </div>
 
                     {{-- Dynamic Members List --}}
@@ -163,7 +164,7 @@
                                         <input type="text" name="members[{{ $i }}][name]" value="{{ $member['name'] ?? '' }}" required placeholder="Nama Pemain {{ $loop->iteration }}" class="w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
                                     </div>
                                     <div class="sm:col-span-3">
-                                        <input type="text" name="members[{{ $i }}][nim]" value="{{ $member['nim'] ?? '' }}" required placeholder="{{ $isOldUmum ? 'NIK' : 'NIM' }}" class="member-id-input w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
+                                        <input type="text" name="members[{{ $i }}][nim]" value="{{ $member['nim'] ?? '' }}" required placeholder="NIM" class="member-id-input w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
                                     </div>
                                     <div class="sm:col-span-3">
                                         <input type="text" name="members[{{ $i }}][extra]" value="{{ $member['extra'] ?? '' }}" placeholder="No. Punggung" class="w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
@@ -174,16 +175,15 @@
                                         @endif
                                     </div>
 
-                                    {{-- Foto Tanda KTM / KTP Anggota (Khusus Kategori Umum) --}}
-                                    <div class="identity-upload-wrapper sm:col-span-12 pt-1 {{ $isOldUmum ? '' : 'hidden' }}">
-                                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#FFC107] mb-1">
-                                            Foto Tanda KTM / KTP Anggota (Khusus Kategori Umum)
+                                    {{-- Foto Identitas Anggota (Wajib) --}}
+                                    <div class="identity-upload-wrapper sm:col-span-12 pt-1">
+                                        <label class="member-identity-label block text-[11px] font-semibold uppercase tracking-wider text-[#FFC107] mb-1">
+                                            Foto Identitas Anggota (KTM / KRS / KTP) *
                                         </label>
-                                        <input type="file" name="members[{{ $i }}][identity_photo]" accept="image/jpeg,image/png,image/webp"
+                                        <input type="file" name="members[{{ $i }}][identity_photo]" accept="image/jpeg,image/png,image/webp" required
                                                data-preview-inline
-                                               class="identity-file-input w-full rounded-lg border border-[#FF6A00]/35 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-200 file:mr-2.5 file:rounded-md file:border-0 file:bg-[#FF6A00]/25 file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-[#FFC107] cursor-pointer"
-                                               {{ $isOldUmum ? '' : 'disabled' }}>
-                                        <img src="" alt="Preview KTM/KTP Anggota" class="inline-preview hidden mt-2 h-20 w-auto max-w-full rounded-lg object-cover border border-[#FFC107]/40">
+                                               class="identity-file-input w-full rounded-lg border border-[#FF6A00]/35 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-200 file:mr-2.5 file:rounded-md file:border-0 file:bg-[#FF6A00]/25 file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-[#FFC107] cursor-pointer">
+                                        <img src="" alt="Preview Identitas Anggota" class="inline-preview hidden mt-2 h-20 w-auto max-w-full rounded-lg object-cover border border-[#FFC107]/40">
                                     </div>
                                 </div>
                             @endforeach
@@ -267,33 +267,71 @@
 <script>
     let memberIndex = {{ $nextMemberIndex }};
 
-    function getCurrentIdLabel() {
+    const PARTICIPANT_CONFIG = {
+        mahasiswa: {
+            deptLabel: 'Program Studi / Fakultas',
+            deptPlaceholder: 'Contoh: Fakultas Teknologi Informasi',
+            capIdLabel: 'NIM Ketua Tim',
+            capIdPlaceholder: '8020220001',
+            memberIdPlaceholder: 'NIM',
+            captainIdentityLabel: 'Foto Identitas Ketua (KTM / KRS / KTP) *',
+            memberIdentityLabel: 'Foto Identitas Anggota (KTM / KRS / KTP) *',
+        },
+        alumni: {
+            deptLabel: 'Program Studi / Tahun Lulus',
+            deptPlaceholder: 'Contoh: S1 Teknik Informatika / 2023',
+            capIdLabel: 'NIM / NIK Ketua Tim',
+            capIdPlaceholder: 'NIM atau 16 digit NIK',
+            memberIdPlaceholder: 'NIM / NIK',
+            captainIdentityLabel: 'Foto Identitas Ketua (Ijazah / Kartu Alumni / KTP) *',
+            memberIdentityLabel: 'Foto Identitas Anggota (Ijazah / Kartu Alumni / KTP) *',
+        },
+        dosen: {
+            deptLabel: 'Program Studi / Fakultas',
+            deptPlaceholder: 'Contoh: Fakultas Ilmu Komputer',
+            capIdLabel: 'NIDN / NIP Ketua Tim',
+            capIdPlaceholder: 'Contoh: 10xxxxxxxx',
+            memberIdPlaceholder: 'NIDN / NIP',
+            captainIdentityLabel: 'Foto Identitas Ketua (Kartu Dosen / ID Card / KTP) *',
+            memberIdentityLabel: 'Foto Identitas Anggota (Kartu Dosen / ID Card / KTP) *',
+        },
+        umum: {
+            deptLabel: 'Asal Instansi / Komunitas',
+            deptPlaceholder: 'Contoh: Komunitas Jambi / Umum',
+            capIdLabel: 'NIK Ketua Tim',
+            capIdPlaceholder: '16 digit NIK KTP',
+            memberIdPlaceholder: 'NIK',
+            captainIdentityLabel: 'Foto Identitas Ketua (KTP / KTM) *',
+            memberIdentityLabel: 'Foto Identitas Anggota (KTP / KTM) *',
+        },
+    };
+
+    function getCurrentParticipantConfig() {
         const select = document.getElementById('futsal-participant-type');
-        return select && select.value === 'umum' ? 'NIK' : 'NIM';
+        const type = select ? select.value : 'mahasiswa';
+        return PARTICIPANT_CONFIG[type] || PARTICIPANT_CONFIG.mahasiswa;
     }
 
     function toggleParticipantType(type) {
-        const isUmum = type === 'umum';
+        const cfg = PARTICIPANT_CONFIG[type] || PARTICIPANT_CONFIG.mahasiswa;
         const deptLabel = document.getElementById('dept-label');
         const deptInput = document.getElementById('futsal-department');
         const capIdLabel = document.getElementById('captain-id-label');
         const capIdInput = document.getElementById('futsal-captain-nim');
+        const capIdentityLabel = document.getElementById('captain-identity-label');
 
-        if (deptLabel) deptLabel.textContent = isUmum ? 'Asal Instansi / Komunitas' : 'Program Studi / Fakultas';
-        if (deptInput) deptInput.placeholder = isUmum ? 'Contoh: Komunitas Jambi / Umum' : 'Contoh: Fakultas Teknologi Informasi';
-        if (capIdLabel) capIdLabel.textContent = isUmum ? 'NIK Ketua Tim' : 'NIM Ketua Tim';
-        if (capIdInput) capIdInput.placeholder = isUmum ? '16 digit NIK KTP' : '8020220001';
+        if (deptLabel) deptLabel.textContent = cfg.deptLabel;
+        if (deptInput) deptInput.placeholder = cfg.deptPlaceholder;
+        if (capIdLabel) capIdLabel.textContent = cfg.capIdLabel;
+        if (capIdInput) capIdInput.placeholder = cfg.capIdPlaceholder;
+        if (capIdentityLabel) capIdentityLabel.textContent = cfg.captainIdentityLabel;
 
         document.querySelectorAll('.member-id-input').forEach((input) => {
-            input.placeholder = isUmum ? 'NIK' : 'NIM';
+            input.placeholder = cfg.memberIdPlaceholder;
         });
 
-        document.querySelectorAll('.identity-upload-wrapper').forEach((wrapper) => {
-            wrapper.classList.toggle('hidden', !isUmum);
-            const fileInput = wrapper.querySelector('.identity-file-input');
-            if (fileInput) {
-                fileInput.disabled = !isUmum;
-            }
+        document.querySelectorAll('.member-identity-label').forEach((label) => {
+            label.textContent = cfg.memberIdentityLabel;
         });
     }
 
@@ -305,8 +343,7 @@
     function addMemberRow() {
         const container = document.getElementById('members-container');
         const idx = memberIndex++;
-        const isUmum = getCurrentIdLabel() === 'NIK';
-        const idLabel = isUmum ? 'NIK' : 'NIM';
+        const cfg = getCurrentParticipantConfig();
         const displayNumber = container.querySelectorAll('.member-row').length + 1;
 
         const row = document.createElement('div');
@@ -316,7 +353,7 @@
                 <input type="text" name="members[${idx}][name]" required placeholder="Nama Pemain ${displayNumber}" class="w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
             </div>
             <div class="sm:col-span-3">
-                <input type="text" name="members[${idx}][nim]" required placeholder="${idLabel}" class="member-id-input w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
+                <input type="text" name="members[${idx}][nim]" required placeholder="${cfg.memberIdPlaceholder}" class="member-id-input w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
             </div>
             <div class="sm:col-span-3">
                 <input type="text" name="members[${idx}][extra]" placeholder="No. Punggung" class="w-full rounded-lg border border-white/10 bg-[#1A1A1A] px-3 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:border-[#FF6A00] focus:outline-none">
@@ -324,15 +361,14 @@
             <div class="sm:col-span-1 flex items-center justify-end">
                 <button type="button" onclick="this.closest('.member-row').remove()" title="Hapus baris" class="h-8 w-8 rounded-lg border border-rose-500/30 bg-rose-950/40 text-xs text-rose-300 hover:bg-rose-900/60 cursor-pointer">✕</button>
             </div>
-            <div class="identity-upload-wrapper sm:col-span-12 pt-1 ${isUmum ? '' : 'hidden'}">
-                <label class="block text-[11px] font-semibold uppercase tracking-wider text-[#FFC107] mb-1">
-                    Foto Tanda KTM / KTP Anggota (Khusus Kategori Umum)
+            <div class="identity-upload-wrapper sm:col-span-12 pt-1">
+                <label class="member-identity-label block text-[11px] font-semibold uppercase tracking-wider text-[#FFC107] mb-1">
+                    ${cfg.memberIdentityLabel}
                 </label>
-                <input type="file" name="members[${idx}][identity_photo]" accept="image/jpeg,image/png,image/webp"
+                <input type="file" name="members[${idx}][identity_photo]" accept="image/jpeg,image/png,image/webp" required
                        data-preview-inline
-                       class="identity-file-input w-full rounded-lg border border-[#FF6A00]/35 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-200 file:mr-2.5 file:rounded-md file:border-0 file:bg-[#FF6A00]/25 file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-[#FFC107] cursor-pointer"
-                       ${isUmum ? '' : 'disabled'}>
-                <img src="" alt="Preview KTM/KTP Anggota" class="inline-preview hidden mt-2 h-20 w-auto max-w-full rounded-lg object-cover border border-[#FFC107]/40">
+                       class="identity-file-input w-full rounded-lg border border-[#FF6A00]/35 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-200 file:mr-2.5 file:rounded-md file:border-0 file:bg-[#FF6A00]/25 file:px-2.5 file:py-1 file:text-[11px] file:font-bold file:text-[#FFC107] cursor-pointer">
+                <img src="" alt="Preview Identitas Anggota" class="inline-preview hidden mt-2 h-20 w-auto max-w-full rounded-lg object-cover border border-[#FFC107]/40">
             </div>
         `;
         container.appendChild(row);
