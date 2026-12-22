@@ -28,13 +28,13 @@ class TournamentController extends Controller
         $schedules = [
             [
                 'title' => 'Pendaftaran',
-                'date' => '18 Desember 2026 - 07 Januari 2027',
+                'date' => '20 Desember 2026 - 01 Januari 2027',
                 'status' => 'active',
                 'note' => 'Pendaftaran Futsal dibuka hingga 01 Januari 2027. Pendaftaran Mobile Legends dibuka hingga 08 Januari 2027.',
             ],
             [
                 'title' => 'Technical Meeting',
-                'date' => '-',
+                'date' => '06 Januari 2027',
                 'status' => 'active',
                 'note' => 'Tanggal Technical Meeting akan diumumkan lebih lanjut oleh panitia.',
             ],
