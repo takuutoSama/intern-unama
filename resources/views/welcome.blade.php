@@ -103,6 +103,23 @@
         }
     }
 
+    // Futsal Group Tab Switcher
+    function switchFutsalGroup(groupSlug) {
+        document.querySelectorAll('.futsal-group-panel').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.id !== `lb-futsal-group-${groupSlug}`);
+        });
+
+        document.querySelectorAll('.futsal-group-tab').forEach((tab) => {
+            const isActive = tab.dataset.groupTab === groupSlug;
+            tab.classList.toggle('bg-[#E50914]', isActive);
+            tab.classList.toggle('text-white', isActive);
+            tab.classList.toggle('bg-[#120e0e]', !isActive);
+            tab.classList.toggle('border', !isActive);
+            tab.classList.toggle('border-white/10', !isActive);
+            tab.classList.toggle('text-zinc-300', !isActive);
+        });
+    }
+
     // Bracket Tab Switcher
     function switchBracket(category) {
         const futsalEl = document.getElementById('br-futsal');

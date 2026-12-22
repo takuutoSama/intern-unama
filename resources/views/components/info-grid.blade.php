@@ -102,52 +102,85 @@
                     </button>
                 </div>
 
-                {{-- Leaderboard Table --}}
+                {{-- Leaderboard / Format Content --}}
                 <div class="mt-4 overflow-hidden">
-                    <div class="grid grid-cols-12 px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-orange-200/75 border-b border-[#FF6A00]/20">
-                        <div class="col-span-2">#</div>
-                        <div class="col-span-8">Tim</div>
-                        <div class="col-span-2 text-right">Poin</div>
+                    {{-- Futsal: Sistem Poin & Dibagi Beberapa Grup --}}
+                    <div id="lb-futsal" class="space-y-3">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="rounded-md bg-[#FF6A00]/15 border border-[#FF6A00]/30 px-2 py-0.5 font-bold text-[#FFC107]">Sistem Poin • Fase Grup</span>
+                        </div>
+
+                        @php
+                            $futsalGroups = $leaderboards['futsal'] ?? [];
+                            $firstGroup = array_key_first($futsalGroups) ?? 'Grup A';
+                        @endphp
+
+                        @if (! empty($futsalGroups))
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach ($futsalGroups as $groupName => $rows)
+                                    <button type="button"
+                                            onclick="switchFutsalGroup('{{ \Illuminate\Support\Str::slug($groupName) }}')"
+                                            data-group-tab="{{ \Illuminate\Support\Str::slug($groupName) }}"
+                                            class="futsal-group-tab rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer {{ $groupName === $firstGroup ? 'bg-[#E50914] text-white' : 'bg-[#120e0e] border border-white/10 text-zinc-300 hover:text-white' }}">
+                                        {{ $groupName }}
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            @foreach ($futsalGroups as $groupName => $rows)
+                                <div id="lb-futsal-group-{{ \Illuminate\Support\Str::slug($groupName) }}"
+                                     class="futsal-group-panel {{ $groupName === $firstGroup ? '' : 'hidden' }}">
+                                    <div class="grid grid-cols-12 px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-orange-200/75 border-b border-[#FF6A00]/20">
+                                        <div class="col-span-2">#</div>
+                                        <div class="col-span-8">Tim ({{ $groupName }})</div>
+                                        <div class="col-span-2 text-right">Poin</div>
+                                    </div>
+
+                                    <div class="divide-y divide-[#FF6A00]/15">
+                                        @forelse (array_slice($rows, 0, 3) as $row)
+                                            <div class="grid grid-cols-12 items-center px-2 py-2.5 text-sm hover:bg-[#FF6A00]/10 rounded-lg transition">
+                                                <div class="col-span-2 flex items-center gap-1.5 font-bold text-white">
+                                                    <span>{{ $row['rank'] }}</span>
+                                                    @if ($row['rank'] === 1)
+                                                        <span class="text-[#FFC107]" title="Peringkat 1">👑</span>
+                                                    @elseif ($row['rank'] === 2)
+                                                        <span class="text-zinc-300" title="Peringkat 2">🥈</span>
+                                                    @else
+                                                        <span class="text-[#FF6A00]" title="Peringkat 3">🥉</span>
+                                                    @endif
+                                                </div>
+                                                <div class="col-span-8 font-semibold text-white truncate pr-2">{{ $row['team'] }}</div>
+                                                <div class="col-span-2 text-right font-extrabold text-[#FFC107]">{{ $row['points'] }}</div>
+                                            </div>
+                                        @empty
+                                            <div class="py-5 text-center text-xs text-zinc-400">
+                                                Klasemen {{ $groupName }} akan tampil setelah pengundian grup &amp; laga dimulai.
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="rounded-xl border border-dashed border-[#FF6A00]/30 bg-[#120e0e]/70 p-4 text-center text-xs text-zinc-400">
+                                Klasemen grup &amp; poin Futsal akan tampil setelah pengundian grup.
+                            </div>
+                        @endif
                     </div>
 
-                    {{-- Futsal Top 3 --}}
-                    <div id="lb-futsal" class="divide-y divide-[#FF6A00]/15">
-                        @foreach (array_slice($leaderboards['futsal'], 0, 3) as $row)
-                            <div class="grid grid-cols-12 items-center px-2 py-3 text-sm hover:bg-[#FF6A00]/10 rounded-lg transition">
-                                <div class="col-span-2 flex items-center gap-1.5 font-bold text-white">
-                                    <span>{{ $row['rank'] }}</span>
-                                    @if ($row['rank'] === 1)
-                                        <span class="text-[#FFC107]" title="Peringkat 1">👑</span>
-                                    @elseif ($row['rank'] === 2)
-                                        <span class="text-zinc-300" title="Peringkat 2">🥈</span>
-                                    @else
-                                        <span class="text-[#FF6A00]" title="Peringkat 3">🥉</span>
-                                    @endif
-                                </div>
-                                <div class="col-span-8 font-semibold text-white truncate pr-2">{{ $row['team'] }}</div>
-                                <div class="col-span-2 text-right font-extrabold text-[#FFC107]">{{ $row['points'] }}</div>
+                    {{-- Mobile Legends: Sistem Eliminasi Langsung (Tanpa Sistem Poin) --}}
+                    <div id="lb-mlbb" class="hidden">
+                        <div class="rounded-xl border border-[#FF6A00]/30 bg-[#120e0e]/85 p-4 text-center space-y-2.5">
+                            <div class="inline-flex items-center gap-1.5 rounded-full bg-[#E50914]/20 border border-[#FF6A00]/35 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFC107]">
+                                ⚔️ Sistem Eliminasi Langsung
                             </div>
-                        @endforeach
-                    </div>
-
-                    {{-- MLBB Top 3 --}}
-                    <div id="lb-mlbb" class="hidden divide-y divide-[#FF6A00]/15">
-                        @foreach (array_slice($leaderboards['mlbb'], 0, 3) as $row)
-                            <div class="grid grid-cols-12 items-center px-2 py-3 text-sm hover:bg-[#FF6A00]/10 rounded-lg transition">
-                                <div class="col-span-2 flex items-center gap-1.5 font-bold text-white">
-                                    <span>{{ $row['rank'] }}</span>
-                                    @if ($row['rank'] === 1)
-                                        <span class="text-[#FFC107]" title="Peringkat 1">👑</span>
-                                    @elseif ($row['rank'] === 2)
-                                        <span class="text-zinc-300" title="Peringkat 2">🥈</span>
-                                    @else
-                                        <span class="text-[#FF6A00]" title="Peringkat 3">🥉</span>
-                                    @endif
-                                </div>
-                                <div class="col-span-8 font-semibold text-white truncate pr-2">{{ $row['team'] }}</div>
-                                <div class="col-span-2 text-right font-extrabold text-[#FFC107]">{{ $row['points'] }}</div>
-                            </div>
-                        @endforeach
+                            <p class="text-xs text-zinc-300 leading-relaxed">
+                                Mobile Legends <span class="font-semibold text-white">tidak menggunakan sistem poin/klasemen</span>. Seluruh tim langsung bertanding pada bagan eliminasi (sistem gugur).
+                            </p>
+                            <button type="button" onclick="openModal('bracket-modal'); switchBracket('mlbb');" class="inline-flex items-center justify-center gap-1.5 rounded-xl neon-btn px-4 py-2 text-xs font-bold text-white cursor-pointer">
+                                <span>Lihat Bracket Eliminasi ML</span>
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>

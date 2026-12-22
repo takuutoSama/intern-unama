@@ -47,8 +47,12 @@ class TournamentController extends Controller
         ];
 
         $leaderboards = [
-            'futsal' => [],
-            'mlbb' => [],
+            'futsal' => [
+                'Grup A' => [],
+                'Grup B' => [],
+                'Grup C' => [],
+                'Grup D' => [],
+            ],
         ];
 
         $brackets = [

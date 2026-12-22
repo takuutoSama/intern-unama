@@ -83,7 +83,11 @@
                             🏆
                         </div>
                         <p class="text-sm font-bold text-white">Bagan Pertandingan Belum Tersedia</p>
-                        <p class="mt-1 text-xs text-zinc-400">Bracket akan ditampilkan setelah Technical Meeting &amp; pengundian grup selesai.</p>
+                        <p class="mt-1 text-xs text-zinc-400">
+                            {{ $cat === 'mlbb'
+                                ? 'Mobile Legends menggunakan sistem eliminasi langsung. Bagan pertandingan akan ditampilkan setelah Technical Meeting.'
+                                : 'Babak gugur Futsal (setelah fase grup sistem poin) akan ditampilkan setelah Technical Meeting & pengundian grup selesai.' }}
+                        </p>
                     </div>
                 @else
                     {{-- 3-Column Tournament Tree on lg+, Clean Stacked Rounds on Mobile/Tablet --}}
@@ -283,43 +287,71 @@
             ✕
         </button>
 
-        <h3 id="lb-modal-title" class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-white pr-10">Klasemen Lengkap</h3>
+        <h3 id="lb-modal-title" class="font-display text-2xl sm:text-3xl font-extrabold uppercase text-white pr-10">Klasemen Grup &amp; Format</h3>
         <div class="mt-4 space-y-5">
-            @foreach (['futsal' => '⚽ Futsal', 'mlbb' => '⚔️ Mobile Legends'] as $catKey => $catTitle)
-                <div>
-                    <h4 class="text-sm font-bold text-orange-100 mb-2">{{ $catTitle }}</h4>
-                    <div class="overflow-x-auto rounded-xl border border-[#FF6A00]/25 bg-[#1A1A1A]/80">
-                        <table class="w-full text-left text-xs sm:text-sm">
-                            <thead class="border-b border-[#FF6A00]/20 text-[11px] uppercase text-orange-200/80">
-                                <tr>
-                                    <th class="px-3 py-2.5">#</th>
-                                    <th class="px-3 py-2.5">Tim</th>
-                                    <th class="px-3 py-2.5 hidden sm:table-cell">Prodi</th>
-                                    <th class="px-3 py-2.5 text-center">Main</th>
-                                    <th class="px-3 py-2.5 text-right">Poin</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-[#FF6A00]/15">
-                                @forelse ($leaderboards[$catKey] ?? [] as $row)
-                                    <tr>
-                                        <td class="px-3 py-2.5 font-bold text-white">{{ $row['rank'] }}</td>
-                                        <td class="px-3 py-2.5 font-semibold text-slate-100">{{ $row['team'] }}</td>
-                                        <td class="px-3 py-2.5 text-zinc-300 hidden sm:table-cell">{{ $row['prodi'] }}</td>
-                                        <td class="px-3 py-2.5 text-center text-slate-300">{{ $row['played'] }}</td>
-                                        <td class="px-3 py-2.5 text-right font-extrabold text-white">{{ $row['points'] }}</td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="px-3 py-6 text-center text-xs sm:text-sm text-orange-200/60">
-                                            Belum ada data klasemen saat ini.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+            {{-- Futsal: Sistem Poin per Grup --}}
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h4 class="text-sm font-bold text-orange-100">⚽ Futsal — Klasemen Grup (Sistem Poin)</h4>
+                    <span class="rounded-md bg-[#FF6A00]/15 border border-[#FF6A00]/30 px-2 py-0.5 text-[10px] font-bold uppercase text-[#FFC107]">Dibagi Beberapa Grup</span>
                 </div>
-            @endforeach
+
+                <div class="grid grid-cols-1 gap-3.5">
+                    @forelse ($leaderboards['futsal'] ?? [] as $groupName => $rows)
+                        <div class="overflow-x-auto rounded-xl border border-[#FF6A00]/25 bg-[#1A1A1A]/80">
+                            <div class="flex items-center justify-between border-b border-[#FF6A00]/20 bg-[#120e0e]/80 px-3 py-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-[#FFC107]">{{ $groupName }}</span>
+                                <span class="text-[11px] text-zinc-400">Sistem Poin</span>
+                            </div>
+                            <table class="w-full text-left text-xs sm:text-sm">
+                                <thead class="border-b border-[#FF6A00]/20 text-[11px] uppercase text-orange-200/80">
+                                    <tr>
+                                        <th class="px-3 py-2">#</th>
+                                        <th class="px-3 py-2">Tim</th>
+                                        <th class="px-3 py-2 hidden sm:table-cell">Prodi</th>
+                                        <th class="px-3 py-2 text-center">Main</th>
+                                        <th class="px-3 py-2 text-right">Poin</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-[#FF6A00]/15">
+                                    @forelse ($rows as $row)
+                                        <tr>
+                                            <td class="px-3 py-2 font-bold text-white">{{ $row['rank'] }}</td>
+                                            <td class="px-3 py-2 font-semibold text-slate-100">{{ $row['team'] }}</td>
+                                            <td class="px-3 py-2 text-zinc-300 hidden sm:table-cell">{{ $row['prodi'] }}</td>
+                                            <td class="px-3 py-2 text-center text-slate-300">{{ $row['played'] }}</td>
+                                            <td class="px-3 py-2 text-right font-extrabold text-[#FFC107]">{{ $row['points'] }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="px-3 py-4 text-center text-xs text-orange-200/60">
+                                                Belum ada data klasemen {{ $groupName }}.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    @empty
+                        <div class="rounded-xl border border-dashed border-[#FF6A00]/25 bg-[#1A1A1A]/60 px-4 py-6 text-center text-xs text-orange-200/60">
+                            Pembagian grup dan klasemen poin Futsal akan ditampilkan setelah Technical Meeting.
+                        </div>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Mobile Legends: Langsung Sistem Eliminasi --}}
+            <div class="rounded-xl border border-[#FF6A00]/30 bg-[#141416] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h4 class="text-sm font-bold text-white">⚔️ Mobile Legends — Sistem Eliminasi Langsung</h4>
+                    <p class="mt-1 text-xs text-zinc-300">
+                        Kategori Mobile Legends tidak memakai sistem poin atau fase grup, melainkan langsung menggunakan sistem gugur (knockout).
+                    </p>
+                </div>
+                <button type="button" onclick="closeModal('leaderboard-modal'); openModal('bracket-modal'); switchBracket('mlbb');" class="shrink-0 rounded-xl neon-btn px-4 py-2 text-xs font-bold text-white cursor-pointer">
+                    Lihat Bracket ML →
+                </button>
+            </div>
         </div>
     </div>
 </div>
