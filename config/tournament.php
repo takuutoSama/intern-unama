@@ -16,7 +16,7 @@ return [
         ],
         [
             'method' => 'Seabank',
-            'account_number' => '901-362-482-838',
+            'account_number' => '901362482838',
             'account_name' => 'Ade Febriana Wulandari',
         ],
     ],
