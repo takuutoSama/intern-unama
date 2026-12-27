@@ -10,14 +10,9 @@ return [
 
     'payment_accounts' => [
         [
-            'method' => 'Bank BRI',
-            'account_number' => '0123-01-004567-50-8',
-            'account_name' => 'Panitia INTERN UNAMA 2026',
-        ],
-        [
             'method' => 'Seabank',
             'account_number' => '901362482838',
             'account_name' => 'Ade Febriana Wulandari',
-        ],
+        ]
     ],
 ];
