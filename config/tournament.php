@@ -15,9 +15,9 @@ return [
             'account_name' => 'Panitia INTERN UNAMA 2026',
         ],
         [
-            'method' => 'DANA / GoPay',
-            'account_number' => '0812-3456-7890',
-            'account_name' => 'Bendahara UNAMA',
+            'method' => 'Seabank',
+            'account_number' => '901-362-482-838',
+            'account_name' => 'Ade Febriana Wulandari',
         ],
     ],
 ];
