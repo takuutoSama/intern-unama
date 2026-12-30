@@ -21,7 +21,21 @@ class TournamentController extends Controller
                 'month' => 'Des',
                 'title' => 'Ketentuan Anggota Tim',
                 'summary' => 'Anggota tim diperbolehkan berasal dari program studi (prodi) yang berbeda, namun wajib berasal dari fakultas dan angkatan yang sama.',
-                'details' => 'Pastikan seluruh anggota telah menyiapkan KTM aktif serta data diri lengkap sebelum batas akhir pendaftaran.',
+                'details' => 'Pastikan seluruh anggota telah menyiapkan identitas aktif serta data diri lengkap sebelum batas akhir pendaftaran.',
+            ],
+            [
+                'day' => '02',
+                'month' => 'Des',
+                'title' => 'Lokasi & HTM Futsal (±40 Tim)',
+                'summary' => 'Perlombaan Futsal dilaksanakan di De Centro Futsal. HTM: Mahasiswa Rp200.000/tim, Dosen & Alumni Rp300.000/tim.',
+                'details' => 'Pembayaran ditransfer ke rekening SeaBank 901362482838 a.n. Ade Febriana Wulandari.',
+            ],
+            [
+                'day' => '03',
+                'month' => 'Des',
+                'title' => 'Lokasi & HTM Mobile Legends (±32 Tim)',
+                'summary' => 'Opsi lokasi: Broyat, Teanol Beringin, atau Bloom. HTM: Single Slot Rp100.000, Multi Slot Rp150.000.',
+                'details' => 'Pembayaran ditransfer ke rekening SeaBank 901362482838 a.n. Ade Febriana Wulandari.',
             ],
         ];
 

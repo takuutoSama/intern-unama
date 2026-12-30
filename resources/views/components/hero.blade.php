@@ -58,7 +58,10 @@
                         </div>
                         <div>
                             <div class="text-[11px] font-medium text-orange-200/75">Lokasi</div>
-                            <div class="mt-0.5 text-xs sm:text-sm font-bold text-white">Universitas Dinamika Bangsa</div>
+                            <div class="mt-0.5 space-y-0.5 text-xs sm:text-sm font-bold text-white leading-snug">
+                                <div>Futsal: De Centro Futsal</div>
+                                <div class="text-[#FFC107]">ML: Broyat / Teanol Beringin / Bloom</div>
+                            </div>
                         </div>
                     </div>
                 </div>

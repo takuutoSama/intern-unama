@@ -1,7 +1,10 @@
 @props(['team', 'category'])
 
 @php
-    $fee = config("tournament.fees.{$category}", 'Rp 100.000');
+    $pType = $team->participant_type ?? 'mahasiswa';
+    $fee = $category === 'futsal'
+        ? config("tournament.fees.futsal.{$pType}", 'Rp 200.000 / tim')
+        : 'Rp 100.000 (Single) / Rp 150.000 (Multi)';
     $accounts = config('tournament.payment_accounts', []);
     $typeMeta = \App\Models\Team::participantTypeMeta($team->participant_type);
 @endphp
@@ -42,9 +45,19 @@
     {{-- Payment Section --}}
     @if (in_array($team->status, ['Menunggu Pembayaran', 'Ditolak'], true))
         <div class="rounded-xl border border-[#FF6A00]/30 bg-[#1a1210] p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#FFC107]">💳 Pembayaran Pendaftaran</span>
-                <span class="text-sm font-extrabold text-white">{{ $fee }}</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#FFC107]">💳 Pembayaran (SeaBank)</span>
+                <span class="text-xs sm:text-sm font-extrabold text-white">{{ $fee }}</span>
+            </div>
+
+            <div class="rounded-lg bg-[#120e0e] px-2.5 py-2 border border-white/5 text-[11px] text-zinc-300 space-y-0.5">
+                @if ($category === 'futsal')
+                    <div><span class="font-semibold text-white">HTM Futsal:</span> Mahasiswa <span class="text-[#FFC107] font-bold">Rp200.000/tim</span> • Dosen &amp; Alumni <span class="text-[#FFC107] font-bold">Rp300.000/tim</span></div>
+                    <div class="text-zinc-400">Lokasi: De Centro Futsal (±40 tim)</div>
+                @else
+                    <div><span class="font-semibold text-white">HTM Mobile Legends:</span> Single Slot <span class="text-[#FFC107] font-bold">Rp100.000</span> • Multi Slot <span class="text-[#FFC107] font-bold">Rp150.000</span></div>
+                    <div class="text-zinc-400">Opsi Lokasi: Broyat / Teanol Beringin / Bloom (±32 tim)</div>
+                @endif
             </div>
 
             <div class="space-y-1.5 text-xs text-zinc-300">
@@ -63,10 +76,9 @@
                     <div>
                         <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-300 mb-1">Metode Transfer</label>
                         <select name="payment_method" required class="w-full rounded-lg border border-white/15 bg-[#120e0e] px-3 py-2 text-xs text-white focus:border-[#FF6A00] focus:outline-none">
-                            <option value="Bank BRI">Bank BRI</option>
-                            <option value="DANA">DANA</option>
-                            <option value="GoPay">GoPay</option>
-                            <option value="Transfer Bank Lain">Transfer Bank Lain</option>
+                            <option value="SeaBank">SeaBank</option>
+                            <option value="Transfer Bank Lain (ke SeaBank)">Transfer Bank Lain (ke SeaBank)</option>
+                            <option value="E-Wallet (ke SeaBank)">E-Wallet (ke SeaBank)</option>
                         </select>
                     </div>
                     <div>
